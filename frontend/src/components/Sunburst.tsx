@@ -19,6 +19,7 @@ interface Props {
   collectedIds: Set<number>
   onHover: (n: NodeDTO | null) => void
   onClick: (n: NodeDTO) => void
+  onContextMenu: (n: NodeDTO, x: number, y: number) => void // right-click menu
 }
 
 const MAX_RINGS = 7
@@ -85,7 +86,7 @@ function buildArcs(data: TreeNode): Arc[] {
   return arcs
 }
 
-export default function Sunburst({ data, hoverId, collectedIds, onHover, onClick }: Props) {
+export default function Sunburst({ data, hoverId, collectedIds, onHover, onClick, onContextMenu }: Props) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const arcsRef = useRef<Arc[]>([])
   const prevRef = useRef<Map<number, { x0: number; x1: number }>>(new Map())
@@ -176,6 +177,12 @@ export default function Sunburst({ data, hoverId, collectedIds, onHover, onClick
         onClick={(e) => {
           const a = hit(e)
           if (a && !a.isRemainder) onClick(a.data)
+        }}
+        onContextMenu={(e) => {
+          // Right-click opens an actions menu for the segment under the cursor.
+          e.preventDefault()
+          const a = hit(e)
+          if (a && !a.isRemainder) onContextMenu(a.data, e.clientX, e.clientY)
         }}
       />
     </div>

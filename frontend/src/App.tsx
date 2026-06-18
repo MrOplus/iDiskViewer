@@ -1,7 +1,7 @@
-import { useEffect, useMemo } from "react"
+import { useEffect, useMemo, useState } from "react"
 import { AnimatePresence, motion } from "framer-motion"
 import { useStore } from "./store"
-import { onScanDone, onScanError, onScanProgress, api } from "./api"
+import { onScanDone, onScanError, onScanProgress, api, type NodeDTO } from "./api"
 import { formatBytes, formatCount } from "./format"
 import Sidebar from "./components/Sidebar"
 import ScanProgress from "./components/ScanProgress"
@@ -9,9 +9,11 @@ import Sunburst from "./components/Sunburst"
 import Breadcrumb from "./components/Breadcrumb"
 import DetailPanel from "./components/DetailPanel"
 import Collector from "./components/Collector"
+import ContextMenu, { type MenuState } from "./components/ContextMenu"
 
 export default function App() {
   const s = useStore()
+  const [menu, setMenu] = useState<MenuState | null>(null)
 
   // Load volumes + subscribe to the scan event stream once.
   useEffect(() => {
@@ -97,6 +99,7 @@ export default function App() {
                     s.setSelected(n)
                     if (n.isDir && n.childCount > 0) s.focus(n.id)
                   }}
+                  onContextMenu={(n: NodeDTO, x: number, y: number) => setMenu({ node: n, x, y })}
                 />
 
                 {/* Center hub overlay: focus label + up-navigation. */}
@@ -137,6 +140,17 @@ export default function App() {
           if (n > 0) alert(`${n} item(s) could not be moved to Trash.`)
         }}
       />
+
+      {menu && (
+        <ContextMenu
+          menu={menu}
+          collected={collectedIds.has(menu.node.id)}
+          onOpen={s.focus}
+          onReveal={(id) => api.revealInFinder(id)}
+          onCollect={s.toggleCollect}
+          onClose={() => setMenu(null)}
+        />
+      )}
     </div>
   )
 }

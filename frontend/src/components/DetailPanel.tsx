@@ -67,6 +67,7 @@ export default function DetailPanel({ node, focusSize, collected, onOpen, onReve
             <div className="detail-icon dim">◎</div>
             <p>Hover a segment to inspect it.</p>
             <p className="muted">Click a folder to zoom in.</p>
+            <p className="muted">Right-click a segment for actions.</p>
           </motion.div>
         )}
       </AnimatePresence>

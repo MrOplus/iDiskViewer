@@ -507,8 +507,11 @@ button:disabled {
 .collector {
   position: fixed;
   bottom: 18px;
-  left: 50%;
-  transform: translateX(-50%);
+  /* Center via auto margins, NOT transform: framer-motion animates `y` (which
+     sets `transform`) and would otherwise wipe out a translateX(-50%). */
+  left: 0;
+  right: 0;
+  margin-inline: auto;
   width: min(720px, 70vw);
   background: var(--panel-solid);
   border: 1px solid var(--stroke);
@@ -575,6 +578,60 @@ button:disabled {
   display: flex;
   justify-content: flex-end;
   gap: 10px;
+}
+
+/* ---------- context menu ---------- */
+.ctx-menu {
+  position: fixed;
+  z-index: 60;
+  min-width: 200px;
+  padding: 6px;
+  background: var(--panel-solid);
+  border: 1px solid var(--stroke);
+  border-radius: 12px;
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.55);
+  backdrop-filter: blur(20px);
+  transform-origin: top left;
+}
+.ctx-head {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 6px 10px 8px;
+  border-bottom: 1px solid var(--stroke);
+  margin-bottom: 4px;
+}
+.ctx-name {
+  font-weight: 700;
+  font-size: 13px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 240px;
+}
+.ctx-size {
+  font-size: 11px;
+  color: var(--accent-2);
+}
+.ctx-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  text-align: left;
+  padding: 8px 10px;
+  border-radius: 8px;
+  font-size: 13px;
+  color: var(--text);
+  transition: background 0.12s;
+}
+.ctx-item:hover {
+  background: rgba(110, 139, 255, 0.18);
+}
+.ctx-ico {
+  width: 16px;
+  text-align: center;
+  color: var(--text-dim);
 }
 
 ::-webkit-scrollbar {
