@@ -15,10 +15,12 @@ interface Props {
   onOpen: (id: number) => void
   onReveal: (id: number) => void
   onCollect: (n: NodeDTO) => void
+  onRescan: (n: NodeDTO) => void
+  rescanning: boolean
   onClose: () => void
 }
 
-export default function ContextMenu({ menu, collected, onOpen, onReveal, onCollect, onClose }: Props) {
+export default function ContextMenu({ menu, collected, onOpen, onReveal, onCollect, onRescan, rescanning, onClose }: Props) {
   const ref = useRef<HTMLDivElement>(null)
   const [pos, setPos] = useState({ x: menu.x, y: menu.y })
 
@@ -77,6 +79,11 @@ export default function ContextMenu({ menu, collected, onOpen, onReveal, onColle
       <button className="ctx-item" onClick={run(() => onReveal(node.id))}>
         <span className="ctx-ico">↪</span> Reveal in Finder
       </button>
+      {node.isDir && (
+        <button className="ctx-item" disabled={rescanning} onClick={run(() => onRescan(node))}>
+          <span className="ctx-ico">↻</span> Re-analyze
+        </button>
+      )}
       <button className="ctx-item" onClick={run(() => onCollect(node))}>
         <span className="ctx-ico">{collected ? "✓" : "＋"}</span>
         {collected ? "Remove from Collector" : "Add to Collector"}

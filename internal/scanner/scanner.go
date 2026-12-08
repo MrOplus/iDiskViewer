@@ -68,6 +68,11 @@ func New(concurrency int) *Scanner {
 	return &Scanner{sem: make(chan struct{}, concurrency)}
 }
 
+// SetIDBase makes the scanner hand out IDs starting after base, so a partial
+// rescan can be grafted into an existing tree without ID collisions. Call it
+// before Scan.
+func (s *Scanner) SetIDBase(base uint64) { atomic.StoreUint64(&s.nextID, base) }
+
 // Snapshot returns the current live progress. Safe to call from any goroutine.
 func (s *Scanner) Snapshot() Progress {
 	cur := ""

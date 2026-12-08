@@ -83,3 +83,91 @@ func TestPathBreadcrumb(t *testing.T) {
 		t.Errorf("breadcrumb chain wrong: %+v", chain)
 	}
 }
+
+func TestRemoveUpdatesAncestors(t *testing.T) {
+	s := scanFixture(t)
+	root := s.Root()
+	kids := s.Children(root.ID)
+	big := kids[0]
+	bigKids := s.Children(big.ID)
+	a := bigKids[0] // a.bin, the largest file
+
+	b, f, ok := s.Remove(a.ID)
+	if !ok || b != a.Size || f != 1 {
+		t.Fatalf("Remove = (%d, %d, %v), want (%d, 1, true)", b, f, ok, a.Size)
+	}
+	if got := s.Root().Size; got != root.Size-a.Size {
+		t.Errorf("root size = %d, want %d", got, root.Size-a.Size)
+	}
+	if _, ok := s.PathOf(a.ID); ok {
+		t.Error("removed node still indexed")
+	}
+	if n := len(s.Children(big.ID)); n != 1 {
+		t.Errorf("big has %d children, want 1", n)
+	}
+	// Removing a whole directory drops its descendants from the index too.
+	if _, _, ok := s.Remove(big.ID); !ok {
+		t.Fatal("remove big failed")
+	}
+	if _, ok := s.PathOf(bigKids[1].ID); ok {
+		t.Error("descendant of removed dir still indexed")
+	}
+	if _, _, ok := s.Remove(root.ID); ok {
+		t.Error("removing root should fail")
+	}
+}
+
+func TestReplaceGraftsRescan(t *testing.T) {
+	s := scanFixture(t)
+	root := s.Root()
+	small := s.Children(root.ID)[1]
+	smallPath, base, gen, ok := s.RescanBase(small.ID)
+	if !ok {
+		t.Fatal("RescanBase failed")
+	}
+
+	// Grow "small" on disk, then rescan just that folder.
+	if err := os.WriteFile(filepath.Join(smallPath, "d.bin"), make([]byte, 10_000_000), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	sc := scanner.New(2)
+	sc.SetIDBase(base)
+	res, err := sc.Scan(context.Background(), smallPath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	db, df, ok := s.Replace(small.ID, gen, res.Root)
+	if !ok || df != 1 || db < 9_900_000 {
+		t.Fatalf("Replace = (%d, %d, %v)", db, df, ok)
+	}
+
+	// Same ID, same name, bigger; root grew by the same delta; re-sorted.
+	kids := s.Children(root.ID)
+	if kids[0].ID != small.ID || kids[0].Name != "small" {
+		t.Errorf("expected rescanned 'small' (now ~10MB) to be listed first, got %+v", kids[0])
+	}
+	if got := s.Root().Size; got != root.Size+db {
+		t.Errorf("root size = %d, want %d", got, root.Size+db)
+	}
+	if n := len(s.Children(small.ID)); n != 2 {
+		t.Errorf("small has %d children, want 2", n)
+	}
+	// New IDs must not collide with existing ones.
+	seen := map[uint64]bool{}
+	var walk func(id uint64)
+	walk = func(id uint64) {
+		if seen[id] {
+			t.Fatalf("duplicate id %d", id)
+		}
+		seen[id] = true
+		for _, c := range s.Children(id) {
+			walk(c.ID)
+		}
+	}
+	walk(root.ID)
+
+	// A stale generation (tree reloaded meanwhile) must be rejected.
+	if _, _, ok := s.Replace(small.ID, gen-1, res.Root); ok {
+		t.Error("stale gen accepted")
+	}
+}

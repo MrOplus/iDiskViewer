@@ -9,9 +9,11 @@ interface Props {
   onOpen: (id: number) => void // drill into directory
   onReveal: (id: number) => void
   onCollect: (n: NodeDTO) => void
+  onRescan: (n: NodeDTO) => void
+  rescanning: boolean
 }
 
-export default function DetailPanel({ node, focusSize, collected, onOpen, onReveal, onCollect }: Props) {
+export default function DetailPanel({ node, focusSize, collected, onOpen, onReveal, onCollect, onRescan, rescanning }: Props) {
   return (
     <aside className="detail">
       <AnimatePresence mode="wait">
@@ -49,6 +51,16 @@ export default function DetailPanel({ node, focusSize, collected, onOpen, onReve
               <button className="ghost-btn" onClick={() => onReveal(node.id)}>
                 Reveal
               </button>
+              {node.isDir && (
+                <button
+                  className="ghost-btn"
+                  disabled={rescanning}
+                  onClick={() => onRescan(node)}
+                  title="Rescan this folder"
+                >
+                  ↻ Re-analyze
+                </button>
+              )}
               <button
                 className={`collect-btn ${collected ? "on" : ""}`}
                 onClick={() => onCollect(node)}

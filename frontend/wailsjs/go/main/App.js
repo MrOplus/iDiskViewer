@@ -30,6 +30,10 @@ export function MoveToTrash(arg1) {
   return window['go']['main']['App']['MoveToTrash'](arg1);
 }
 
+export function RescanNode(arg1) {
+  return window['go']['main']['App']['RescanNode'](arg1);
+}
+
 export function RevealInFinder(arg1) {
   return window['go']['main']['App']['RevealInFinder'](arg1);
 }
