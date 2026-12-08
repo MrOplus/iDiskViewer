@@ -4,7 +4,19 @@ A cross-platform, DaisyDisk-style disk-space analyzer with a CleanMyMac-inspired
 animated UI. A fast parallel **Go** scanning core is paired with a **React/TypeScript**
 frontend rendered in the OS-native webview via [Wails v2](https://wails.io).
 
-![sunburst](build/appicon.png)
+![DiskViewer: interactive sunburst of a scanned disk](docs/screenshots/overview.jpg)
+
+## Screenshots
+
+| Scanning | Collector & context menu |
+| --- | --- |
+| ![Live scan progress](docs/screenshots/scanning.jpg) | ![Right-click actions and the Collector tray](docs/screenshots/collector.jpg) |
+
+| Re-analyze a folder |
+| --- |
+| ![Re-analyzing a single folder in place](docs/screenshots/rescan.jpg) |
+
+<sub>Screenshots use synthetic demo data.</sub>
 
 ## Features (v1)
 
@@ -18,8 +30,14 @@ frontend rendered in the OS-native webview via [Wails v2](https://wails.io).
   to go back up. An "Other small items" sliver accounts for pruned/remainder space.
 - **Live progress** — file count, bytes and current path stream in while scanning.
 - **Collector + Trash** — drop items into the collector and move them to the Trash
-  (reversible), with the freed space animating out of the chart.
-- **Reveal in Finder** and a details panel for any segment.
+  (reversible). The chart, totals and a "Freed" badge update immediately, without a
+  rescan. The collector can be collapsed to a compact pill so it stays out of the way.
+- **Re-analyze a folder** — rescan just one folder (toolbar, right-click menu or details
+  panel) to pick up changes made outside the app; the result is grafted into the
+  existing tree in place, with progress and cancel.
+- **Live disk usage** — the sidebar's capacity bars refresh after trashing, after each
+  scan and whenever the window regains focus.
+- **Reveal in Finder**, a right-click actions menu and a details panel for any segment.
 - **Hidden-space hint** — unreadable locations are counted and surfaced with a
   "Grant Full Disk Access" suggestion.
 

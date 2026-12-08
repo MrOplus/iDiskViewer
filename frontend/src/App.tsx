@@ -160,7 +160,7 @@ export default function App() {
                           {formatCount(s.progress.files)} files · {formatBytes(s.progress.bytes)}
                         </div>
                         <div className="scan-path rescan-path" title={s.progress.currentPath}>
-                          {s.progress.currentPath || "Starting…"}
+                          <bdi>{s.progress.currentPath || "Starting…"}</bdi>
                         </div>
                         <button className="ghost-btn small" onClick={s.cancelRescan}>
                           Cancel

@@ -21,7 +21,7 @@ export default function ScanProgress({ target, progress, onCancel }: Props) {
           animate={{ rotate: 360 }}
           transition={{ duration: 1.6, repeat: Infinity, ease: "linear" }}
         />
-        <div className="scan-orb-core">{Math.round(progress.bytes / 1e9)}<small>GB</small></div>
+        <div className="scan-orb-core">{Math.round(progress.bytes / 1024 ** 3)}<small>GB</small></div>
       </motion.div>
 
       <h2 className="scan-title">Scanning {target?.name ?? "disk"}</h2>
@@ -31,7 +31,8 @@ export default function ScanProgress({ target, progress, onCancel }: Props) {
         <span>{formatBytes(progress.bytes)}</span>
       </div>
       <div className="scan-path" title={progress.currentPath}>
-        {progress.currentPath || "Starting…"}
+        {/* <bdi> keeps the path LTR inside the RTL (left-truncating) box. */}
+        <bdi>{progress.currentPath || "Starting…"}</bdi>
       </div>
 
       <button className="ghost-btn" onClick={onCancel}>
